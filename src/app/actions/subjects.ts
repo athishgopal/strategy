@@ -2,6 +2,7 @@
 
 import { db } from '@/configs/db.config';
 import { subjects } from '@/schemas';
+import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function createSubject(formData: {
@@ -89,6 +90,42 @@ export async function getAllSubjects() {
       success: false,
       data: [],
       error: error.message || 'Failed to fetch subjects',
+    };
+  }
+}
+
+export async function updateSubjectTarget(subjectId: number, targetGp: string) {
+  try {
+    // Validate target GPA
+    const gpa = parseFloat(targetGp);
+    if (isNaN(gpa) || gpa < 0 || gpa > 10) {
+      return {
+        success: false,
+        error: 'Target GPA must be between 0 and 10',
+      };
+    }
+
+    const result = await db
+      .update(subjects)
+      .set({ targetGp })
+      .where(eq(subjects.id, subjectId))
+      .returning();
+
+    revalidatePath('/dashboard');
+    revalidatePath('/subjects');
+    revalidatePath('/analytics');
+    revalidatePath(`/subjects/${subjectId}`);
+
+    return {
+      success: true,
+      data: result[0],
+      message: 'Target GPA updated successfully',
+    };
+  } catch (error: any) {
+    console.error('Error updating subject target:', error);
+    return {
+      success: false,
+      error: error.message || 'Failed to update target GPA',
     };
   }
 }

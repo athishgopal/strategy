@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import SubjectCard from '@/components/SubjectCard';
 import ExamCountdownCard from '@/components/ExamCountdownCard';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -246,10 +247,22 @@ export default function DashboardClient({
               ⚡ Quick Actions
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <button
-                onClick={() => addToast('Feature coming soon!', 'info', 3000)}
-                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Link
+                href="/students"
+                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left hover:border-indigo-500 dark:hover:border-indigo-500"
+              >
+                <p className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+                  👥 Manage Students
+                </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Add or view student records
+                </p>
+              </Link>
+
+              <Link
+                href="/cie-management"
+                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left hover:border-blue-500 dark:hover:border-blue-500"
               >
                 <p className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
                   ➕ Add CIE Score
@@ -257,11 +270,11 @@ export default function DashboardClient({
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Record your latest assignment or quiz score
                 </p>
-              </button>
+              </Link>
 
-              <button
-                onClick={() => addToast('Navigate with subject cards', 'info', 3000)}
-                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left"
+              <Link
+                href="/analytics"
+                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left hover:border-purple-500 dark:hover:border-purple-500"
               >
                 <p className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
                   📊 View Analytics
@@ -269,19 +282,19 @@ export default function DashboardClient({
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Deep dive into your performance metrics
                 </p>
-              </button>
+              </Link>
 
-              <button
-                onClick={() => addToast('Feature coming soon!', 'info', 3000)}
-                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left"
+              <Link
+                href="/targets-management"
+                className="p-6 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg hover:shadow-lg transition-shadow text-left hover:border-green-500 dark:hover:border-green-500"
               >
                 <p className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                  📝 Manage Targets
+                  🎯 Manage Targets
                 </p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Adjust your GPA goals per subject
                 </p>
-              </button>
+              </Link>
             </div>
           </section>
 

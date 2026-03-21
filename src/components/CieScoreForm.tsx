@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '@/lib/toast-context';
 import { addCieScore } from '@/app/actions/academics';
+import { DEFAULT_STUDENT_ID } from '@/lib/constants';
 
 interface CieScoreFormProps {
   subjectId: number;
@@ -11,9 +12,6 @@ interface CieScoreFormProps {
   onSuccess?: () => void;
   isLoading?: boolean;
 }
-
-// Default student ID for single-user system (Phase 0)
-const DEFAULT_STUDENT_ID = 1;
 
 export default function CieScoreForm({
   subjectId,
@@ -29,6 +27,11 @@ export default function CieScoreForm({
   const { addToast } = useToast();
 
   const isLoading = externalLoading || internalLoading;
+
+  // Calculate percentage at top level so it's available to all parts of component
+  const percentage = marksObtained && totalMarks
+    ? ((parseFloat(marksObtained) / parseFloat(totalMarks)) * 100).toFixed(2)
+    : '0';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,20 +83,20 @@ export default function CieScoreForm({
         setCieType('Assignment');
         onSuccess?.();
       } else {
-        addToast(result.error || 'Failed to add CIE score', 'error', 3000);
+        // Show validation errors if they exist, otherwise show the error message
+        const errorMsg = Array.isArray(result.errors) && result.errors.length > 0
+          ? result.errors[0]
+          : (result.error || 'Failed to add CIE score');
+        addToast(errorMsg, 'error', 4000);
       }
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'An unexpected error occurred';
-      addToast(errorMsg, 'error', 3000);
+      addToast(errorMsg, 'error', 4000);
       console.error('CIE Score submission error:', err);
     } finally {
       setInternalLoading(false);
     }
   };
-
-  const percentage = marksObtained && totalMarks
-    ? ((parseFloat(marksObtained) / parseFloat(totalMarks)) * 100).toFixed(2)
-    : '0';
 
   return (
     <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-6 bg-white dark:bg-gray-900">

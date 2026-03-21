@@ -1,9 +1,7 @@
 import { fetchSubjectOverview } from '@/app/actions/academics';
 import { getAllSubjects } from '@/app/actions/subjects';
+import { DEFAULT_STUDENT_ID } from '@/lib/constants';
 import SubjectDetailsClient from '@/components/SubjectDetailsClient';
-
-// Default student ID for single-user system (Phase 0)
-const DEFAULT_STUDENT_ID = 1;
 
 export async function generateStaticParams() {
   const response = await getAllSubjects();

@@ -6,7 +6,7 @@
 "use server";
 
 import { db } from "@/configs/db.config";
-import { cieScores, examResults, academicTarget, syllabusTracker, subjects } from "@/schemas";
+import { cieScores, examResults, academicTarget, syllabusTracker, subjects, students } from "@/schemas";
 import { eq, and } from "drizzle-orm";
 import {
   calculateCiePercentage,
@@ -66,17 +66,31 @@ export async function addCieScore(data: {
       };
     }
 
-    // Check if subject and student exist
-    const [subjectExistsCheck, studentExistsCheck] = await Promise.all([
-      subjectExists(data.subjectId),
-      studentExists(data.studentId),
-    ]);
-
+    // Check if subject exists
+    const subjectExistsCheck = await subjectExists(data.subjectId);
     if (!subjectExistsCheck) {
       return {
         success: false,
         errors: ["Subject ID does not exist"],
       };
+    }
+
+    // Check if student exists, if not for the default student, create them
+    let studentExistsCheck = await studentExists(data.studentId);
+    if (!studentExistsCheck && data.studentId === 1) {
+      // Auto-create default student with ID 1 if it doesn't exist
+      try {
+        await db.insert(students).values({
+          studentName: 'Current User',
+          studentId: 'DEFAULT_USER',
+          email: 'user@university.edu',
+          enrollmentYear: new Date().getFullYear(),
+        });
+        studentExistsCheck = true;
+      } catch (err) {
+        // If creation fails, check if it exists now (race condition)
+        studentExistsCheck = await studentExists(data.studentId);
+      }
     }
 
     if (!studentExistsCheck) {
@@ -87,22 +101,60 @@ export async function addCieScore(data: {
     }
 
     // Sanitize decimal inputs
-    const marksObtained = sanitizeDecimal(data.marksObtained, 2);
-    const totalMarks = sanitizeDecimal(data.totalMarks, 2);
-    const weightage = sanitizeDecimal(data.weightage, 2);
+    let marksObtained: number;
+    let totalMarks: number;
+    let weightage: number;
 
-    // Insert CIE score
+    try {
+      marksObtained = sanitizeDecimal(data.marksObtained, 2);
+      totalMarks = sanitizeDecimal(data.totalMarks, 2);
+      weightage = sanitizeDecimal(data.weightage, 2);
+    } catch (e) {
+      return {
+        success: false,
+        errors: ["Invalid marks or weightage values"],
+      };
+    }
+
+    // Validate numeric ranges
+    if (!isFinite(marksObtained) || !isFinite(totalMarks) || !isFinite(weightage)) {
+      return {
+        success: false,
+        errors: ["Invalid numeric values"],
+      };
+    }
+
+    if (marksObtained > totalMarks) {
+      return {
+        success: false,
+        errors: ["Marks obtained cannot exceed total marks"],
+      };
+    }
+
+    // Parse and validate evaluation date
     const evaluationDateObj = new Date(data.evaluationDate);
+    if (isNaN(evaluationDateObj.getTime())) {
+      return {
+        success: false,
+        errors: ["Invalid evaluation date"],
+      };
+    }
+
+    // Convert to string format for database storage (decimal fields need string representation)
+    const marksObtainedStr = marksObtained.toFixed(2);
+    const totalMarksStr = totalMarks.toFixed(2);
+    const weightageStr = weightage.toFixed(2);
+
     const result = await db
       .insert(cieScores)
       .values({
         subjectId: data.subjectId,
         studentId: data.studentId,
         cieType: data.cieType as any,
-        marksObtained: marksObtained.toString(),
-        totalMarks: totalMarks.toString(),
+        marksObtained: marksObtainedStr,
+        totalMarks: totalMarksStr,
         evaluationDate: evaluationDateObj as any,
-        weightage: weightage.toString(),
+        weightage: weightageStr,
         createdAt: new Date() as any,
         updatedAt: new Date() as any,
       })
@@ -152,12 +204,36 @@ export async function addCieScore(data: {
       message: "CIE score added successfully",
       data: result[0],
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error adding CIE score:", error);
+    
+    // Handle specific database errors
+    if (error.code === '23503') {
+      // Foreign key constraint violation
+      return {
+        success: false,
+        error: "Subject or Student ID does not exist",
+      };
+    }
+    
+    if (error.code === '23505') {
+      // Unique constraint violation
+      return {
+        success: false,
+        error: "This record already exists",
+      };
+    }
+
+    // Return detailed error message
+    const errorMessage = error instanceof Error 
+      ? error.message 
+      : typeof error === "string" 
+        ? error 
+        : "Unknown error occurred";
+    
     return {
       success: false,
-      errors: ["An error occurred while adding CIE score"],
-      error: error instanceof Error ? error.message : "Unknown error",
+      error: errorMessage || "Failed to add CIE score",
     };
   }
 }

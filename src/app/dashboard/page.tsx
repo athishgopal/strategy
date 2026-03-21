@@ -1,10 +1,8 @@
 // This is a server component that fetches data
 import { getAllSubjects } from '@/app/actions/subjects';
 import { calculateSubjectGpaAction } from '@/app/actions/academics';
+import { DEFAULT_STUDENT_ID } from '@/lib/constants';
 import DashboardClient from '@/components/DashboardClient';
-
-// Default student ID for single-user system (Phase 0)
-const DEFAULT_STUDENT_ID = 1;
 
 export default async function DashboardPage() {
   try {
