@@ -154,12 +154,20 @@ export default function StudentsPageClient({ students }: StudentsPageClientProps
                                   </button>
                                 </div>
                               ) : (
-                                <button
-                                  onClick={() => setDeleteConfirm(student.id)}
-                                  className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-sm hover:bg-red-200 dark:hover:bg-red-900/50 transition"
-                                >
-                                  🗑️ Delete
-                                </button>
+                                <div className="flex gap-2">
+                                  <Link
+                                    href={`/students/${student.id}`}
+                                    className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded text-sm hover:bg-blue-200 dark:hover:bg-blue-900/50 transition font-semibold"
+                                  >
+                                    📊 Dashboard
+                                  </Link>
+                                  <button
+                                    onClick={() => setDeleteConfirm(student.id)}
+                                    className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded text-sm hover:bg-red-200 dark:hover:bg-red-900/50 transition"
+                                  >
+                                    🗑️ Delete
+                                  </button>
+                                </div>
                               )}
                             </div>
                           </td>

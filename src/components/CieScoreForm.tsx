@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useToast } from '@/lib/toast-context';
 import { addCieScore } from '@/app/actions/academics';
-import { DEFAULT_STUDENT_ID } from '@/lib/constants';
 
 interface CieScoreFormProps {
   subjectId: number;
   subjectCode: string;
   subjectName: string;
+  studentId: number;
   onSuccess?: () => void;
   isLoading?: boolean;
 }
@@ -17,6 +17,7 @@ export default function CieScoreForm({
   subjectId,
   subjectCode,
   subjectName,
+  studentId,
   onSuccess,
   isLoading: externalLoading = false,
 }: CieScoreFormProps) {
@@ -68,7 +69,7 @@ export default function CieScoreForm({
     try {
       const result = await addCieScore({
         subjectId,
-        studentId: DEFAULT_STUDENT_ID,
+        studentId,
         marksObtained: obtained,
         totalMarks: total,
         cieType,

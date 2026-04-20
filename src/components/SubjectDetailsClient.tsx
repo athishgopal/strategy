@@ -271,6 +271,7 @@ export default function SubjectDetailsClient({
                     subjectId={subjectId}
                     subjectCode={subject.subject.code}
                     subjectName={subject.subject.name}
+                    studentId={studentId}
                     onSuccess={() => {
                       setShowCieForm(false);
                     }}

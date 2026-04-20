@@ -4,16 +4,23 @@ import { getSubjectStatistics } from '@/lib/db-helpers';
 import Link from 'next/link';
 import CieScoreForm from '@/components/CieScoreForm';
 import CieScoreFormWrapper from '@/components/CieScoreFormWrapper';
+import { db } from '@/configs/db.config';
+import { students } from '@/schemas/index';
 
 export default async function CieManagementPage() {
   const subjectsResponse = await getAllSubjects();
   const subjects = subjectsResponse.success ? subjectsResponse.data : [];
 
+  // Fetch first available student, or use DEFAULT_STUDENT_ID if no students exist
+  const studentsData = await db.select().from(students).limit(1);
+  const studentId = studentsData.length > 0 ? studentsData[0].id : DEFAULT_STUDENT_ID;
+  const studentName = studentsData.length > 0 ? studentsData[0].studentName : 'Current User';
+
   // Fetch recent CIE scores for all subjects
   const subjectsWithStats = await Promise.all(
     subjects.map(async (subject) => {
       try {
-        const stats = await getSubjectStatistics(subject.id, DEFAULT_STUDENT_ID);
+        const stats = await getSubjectStatistics(subject.id, studentId);
         return {
           ...subject,
           stats: stats || { ciePercentage: 0, requiredExamPercentage: 0, targetGpa: subject.targetGp || 8, isPossible: false, daysRemaining: null },
@@ -29,6 +36,50 @@ export default async function CieManagementPage() {
 
   const sortedSubjects = subjectsWithStats.sort((a, b) => (b.stats.ciePercentage || 0) - (a.stats.ciePercentage || 0));
 
+  // If no students exist, show message to create one
+  if (studentsData.length === 0) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-black">
+        {/* Header */}
+        <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
+          <div className="max-w-7xl mx-auto px-6 py-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                  ➕ CIE Score Management
+                </h1>
+                <p className="text-gray-600 dark:text-gray-400">
+                  Record and track your continuous internal evaluation scores
+                </p>
+              </div>
+              <Link
+                href="/dashboard"
+                className="px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+              >
+                ← Back to Dashboard
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* No Students Message */}
+        <div className="max-w-7xl mx-auto px-6 py-12">
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-12 text-center">
+            <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">
+              No students found. Please create a student first to add CIE scores.
+            </p>
+            <Link
+              href="/students"
+              className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+            >
+              Go to Student Management
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black">
       {/* Header */}
@@ -40,14 +91,14 @@ export default async function CieManagementPage() {
                 ➕ CIE Score Management
               </h1>
               <p className="text-gray-600 dark:text-gray-400">
-                Record and track your continuous internal evaluation scores
+                Record and track your continuous internal evaluation scores for <span className="font-semibold">{studentName}</span>
               </p>
             </div>
             <Link
-              href="/dashboard"
+              href="/students"
               className="px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
             >
-              ← Back to Dashboard
+              ← Back to Students
             </Link>
           </div>
         </div>
@@ -64,7 +115,7 @@ export default async function CieManagementPage() {
               <div className="space-y-4">
                 {subjects.length > 0 ? (
                   subjects.map((subject) => (
-                    <CieScoreFormWrapper key={subject.id} subject={subject} />
+                    <CieScoreFormWrapper key={subject.id} subject={subject} studentId={studentId} />
                   ))
                 ) : (
                   <div className="text-center py-8">

@@ -8,6 +8,20 @@
       "when": 1773839083138,
       "tag": "0000_blushing_lilith",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1713607200000,
+      "tag": "0001_add_student_subjects",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776689918176,
+      "tag": "0002_fat_khan",
+      "breakpoints": true
     }
   ]
 }

@@ -133,3 +133,17 @@ export const academicTarget = pgTable('academic_target', {
   calculatedAt: timestamp('calculated_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 });
+
+// ========== PHASE 4: STUDENT-CENTRIC SYSTEM ==========
+
+// 10. Student Subjects Junction Table (Links students to their enrolled subjects)
+export const studentSubjects = pgTable('student_subjects', {
+  id: serial('id').primaryKey(),
+  studentId: integer('student_id').notNull().references(() => students.id, { onDelete: 'cascade' }),
+  subjectId: integer('subject_id').notNull().references(() => subjects.id, { onDelete: 'cascade' }),
+  enrollmentDate: timestamp('enrollment_date').defaultNow(),
+  semesterYear: varchar('semester_year', { length: 20 }), // e.g., "3rd Semester", "Fall 2025"
+  targetGpa: decimal('target_gpa', { precision: 3, scale: 2 }).default("8.00"),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+});

@@ -19,6 +19,25 @@ export default async function SubjectDetailsPage({
 }) {
   const subjectId = parseInt(params.id, 10);
 
+  // Validate subjectId before trying to use it
+  if (isNaN(subjectId)) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-black p-6 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-lg text-gray-600 dark:text-gray-400 mb-4">
+            Invalid subject ID
+          </p>
+          <a
+            href="/"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   try {
     // Fetch detailed subject information
     const overviewResponse = await fetchSubjectOverview(subjectId, DEFAULT_STUDENT_ID);

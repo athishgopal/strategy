@@ -10,9 +10,10 @@ interface CieScoreFormWrapperProps {
     subjectName: string;
     credits: number;
   };
+  studentId: number;
 }
 
-export default function CieScoreFormWrapper({ subject }: CieScoreFormWrapperProps) {
+export default function CieScoreFormWrapper({ subject, studentId }: CieScoreFormWrapperProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   if (!isOpen) {
@@ -45,6 +46,7 @@ export default function CieScoreFormWrapper({ subject }: CieScoreFormWrapperProp
         subjectId={subject.id}
         subjectCode={subject.subjectCode}
         subjectName={subject.subjectName}
+        studentId={studentId}
         onSuccess={() => setIsOpen(false)}
       />
     </div>

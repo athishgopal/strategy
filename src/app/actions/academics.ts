@@ -500,16 +500,37 @@ export async function calculateAcademicTarget(
  */
 export async function fetchSubjectOverview(subjectId: number, studentId: number) {
   try {
-    // Check existence
-    const [subjectExistsCheck, studentExistsCheck] = await Promise.all([
-      subjectExists(subjectId),
-      studentExists(studentId),
-    ]);
-
-    if (!subjectExistsCheck || !studentExistsCheck) {
+    // Check if subject exists
+    const subjectExistsCheck = await subjectExists(subjectId);
+    if (!subjectExistsCheck) {
       return {
         success: false,
-        errors: ["Subject or Student ID does not exist"],
+        errors: ["Subject ID does not exist"],
+      };
+    }
+
+    // Check if student exists, if not for the default student, create them
+    let studentExistsCheck = await studentExists(studentId);
+    if (!studentExistsCheck && studentId === 1) {
+      // Auto-create default student with ID 1 if it doesn't exist
+      try {
+        await db.insert(students).values({
+          studentName: 'Current User',
+          studentId: 'DEFAULT_USER',
+          email: 'user@university.edu',
+          enrollmentYear: new Date().getFullYear(),
+        });
+        studentExistsCheck = true;
+      } catch (err) {
+        // If creation fails, check if it exists now (race condition)
+        studentExistsCheck = await studentExists(studentId);
+      }
+    }
+
+    if (!studentExistsCheck) {
+      return {
+        success: false,
+        errors: ["Student ID does not exist"],
       };
     }
 

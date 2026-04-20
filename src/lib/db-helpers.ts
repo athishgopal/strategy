@@ -148,6 +148,11 @@ export async function getSyllabusTrackerItem(id: number) {
  * Check if subject ID exists
  */
 export async function subjectExists(subjectId: number): Promise<boolean> {
+  // Guard against NaN values
+  if (isNaN(subjectId)) {
+    return false;
+  }
+
   const result = await db
     .select({ id: subjects.id })
     .from(subjects)
@@ -160,6 +165,11 @@ export async function subjectExists(subjectId: number): Promise<boolean> {
  * Check if student ID exists
  */
 export async function studentExists(studentId: number): Promise<boolean> {
+  // Guard against NaN values
+  if (isNaN(studentId)) {
+    return false;
+  }
+
   const result = await db
     .select({ id: students.id })
     .from(students)
